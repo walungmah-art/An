@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6
+    container_name: semex_mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: semex123
+    networks:
+      - semex_network
+
+  bot:
+    build: .
+    container_name: semex_bot
+    restart: always
+    depends_on:
+      - mongodb
+    environment:
+      - MONGO_URL=mongodb://admin:semex123@mongodb:27017
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - semex_network
+
+volumes:
+  mongo_data:
+
+networks:
+  semex_network:
+    driver: bridge
